@@ -77,41 +77,22 @@ public sealed class OrderCreatedConsumer : BackgroundService
         var created = message.Data;
         if (created is not null)
         {
-            // Идемпотентность: повторная доставка того же заказа пропускается.
-            if (await _repository.ExistsByOrderIdAsync(created.OrderId, stoppingToken))
+            // Идемпотентность: Transactional Inbox + CAS-списание в одной
+            // транзакции (см. PaymentRepository.ProcessOrderCreatedAsync).
+            // Повторная доставка того же заказа пропускается.
+            var result = await _repository.ProcessOrderCreatedAsync(created, stoppingToken);
+            if (result is null)
             {
-                _logger.LogInformation("Order {OrderId}: already processed, skipping", created.OrderId);
+                _logger.LogInformation(
+                    "Order {OrderId}: duplicate message, skipping",
+                    created.OrderId);
             }
             else
             {
-                var (succeeded, reason) = PaymentRules.Process(created.TotalAmount, created.CustomerName);
-
-                var payment = new Payment
-                {
-                    Id = Guid.NewGuid(),
-                    OrderId = created.OrderId,
-                    Amount = created.TotalAmount,
-                    Succeeded = succeeded,
-                    FailureReason = reason,
-                    ProcessedAt = DateTimeOffset.UtcNow,
-                };
-
-                var result = new PaymentResultEvent
-                {
-                    OrderId = created.OrderId,
-                    Succeeded = succeeded,
-                    FailureReason = reason,
-                    ProcessedAt = payment.ProcessedAt,
-                };
-
-                // Transactional Outbox: платёж и событие результата — одна транзакция,
-                // публикацию в NATS выполняет PaymentOutboxDispatcher.
-                await _repository.InsertAsync(payment, result, stoppingToken);
-
                 _logger.LogInformation(
                     "Order {OrderId}: payment {Result}",
                     created.OrderId,
-                    succeeded ? "succeeded" : $"failed ({reason})");
+                    result.Succeeded ? "succeeded" : $"failed ({result.FailureReason})");
             }
         }
 

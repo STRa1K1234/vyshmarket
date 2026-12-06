@@ -13,6 +13,12 @@ public static class OrderRules
     {
         error = null;
 
+        if (request.UserId == Guid.Empty)
+        {
+            error = "UserId is required.";
+            return false;
+        }
+
         if (string.IsNullOrWhiteSpace(request.CustomerName))
         {
             error = "CustomerName is required.";

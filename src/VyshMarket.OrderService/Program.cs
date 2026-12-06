@@ -51,6 +51,7 @@ app.MapPost("/orders", async (
     var order = new Order
     {
         Id = Guid.NewGuid(),
+        UserId = request.UserId,
         CustomerName = request.CustomerName,
         TotalAmount = OrderRules.CalculateTotal(request),
         // Заказ сразу уходит на оплату (событие — через outbox).
@@ -61,6 +62,7 @@ app.MapPost("/orders", async (
     var orderCreated = new OrderCreatedEvent
     {
         OrderId = order.Id,
+        UserId = order.UserId,
         CustomerName = order.CustomerName,
         TotalAmount = order.TotalAmount,
         CreatedAt = order.CreatedAt,
@@ -73,6 +75,7 @@ app.MapPost("/orders", async (
     return Results.Created($"/orders/{order.Id}", new OrderDto
     {
         Id = order.Id,
+        UserId = order.UserId,
         CustomerName = order.CustomerName,
         TotalAmount = order.TotalAmount,
         Status = order.Status,
@@ -89,6 +92,7 @@ app.MapGet("/orders", async (
     return Results.Ok(orders.Select(o => new OrderDto
     {
         Id = o.Id,
+        UserId = o.UserId,
         CustomerName = o.CustomerName,
         TotalAmount = o.TotalAmount,
         Status = o.Status,
@@ -108,6 +112,7 @@ app.MapGet("/orders/{id:guid}", async (
         : Results.Ok(new OrderDto
         {
             Id = order.Id,
+            UserId = order.UserId,
             CustomerName = order.CustomerName,
             TotalAmount = order.TotalAmount,
             Status = order.Status,

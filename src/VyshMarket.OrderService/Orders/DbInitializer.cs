@@ -13,6 +13,7 @@ public static class DbInitializer
             """
             CREATE TABLE IF NOT EXISTS orders (
                 id UUID PRIMARY KEY,
+                user_id UUID NOT NULL,
                 customer_name TEXT NOT NULL,
                 total_amount NUMERIC(18,2) NOT NULL,
                 status INTEGER NOT NULL,

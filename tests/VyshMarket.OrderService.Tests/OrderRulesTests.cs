@@ -7,12 +7,24 @@ public class OrderRulesTests
 {
     private static CreateOrderRequest ValidRequest() => new()
     {
+        UserId = Guid.NewGuid(),
         CustomerName = "Ivan",
         Items = new List<CreateOrderItem>
         {
             new() { ProductName = "Book", Quantity = 2, UnitPrice = 100.50m },
         },
     };
+
+    [Fact]
+    public void Validate_EmptyUserId_ReturnsFalse()
+    {
+        var request = ValidRequest() with { UserId = Guid.Empty };
+
+        var ok = OrderRules.Validate(request, out var error);
+
+        Assert.False(ok);
+        Assert.Equal("UserId is required.", error);
+    }
 
     [Fact]
     public void Validate_ValidRequest_ReturnsTrue()

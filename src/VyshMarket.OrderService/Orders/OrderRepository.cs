@@ -15,7 +15,7 @@ public sealed class OrderRepository
     {
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         return await connection.QueryFirstOrDefaultAsync<Order>(
-            "SELECT id, customer_name, total_amount, status, created_at FROM orders WHERE id = @id",
+            "SELECT id, user_id, customer_name, total_amount, status, created_at FROM orders WHERE id = @id",
             new { id });
     }
 
@@ -23,7 +23,7 @@ public sealed class OrderRepository
     {
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         var rows = await connection.QueryAsync<Order>(
-            "SELECT id, customer_name, total_amount, status, created_at FROM orders ORDER BY created_at DESC LIMIT @limit",
+            "SELECT id, user_id, customer_name, total_amount, status, created_at FROM orders ORDER BY created_at DESC LIMIT @limit",
             new { limit });
         return rows.AsList();
     }
@@ -34,11 +34,12 @@ public sealed class OrderRepository
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         await connection.ExecuteAsync(
-            "INSERT INTO orders (id, customer_name, total_amount, status, created_at) " +
-            "VALUES (@Id, @CustomerName, @TotalAmount, @Status, @CreatedAt)",
+            "INSERT INTO orders (id, user_id, customer_name, total_amount, status, created_at) " +
+            "VALUES (@Id, @UserId, @CustomerName, @TotalAmount, @Status, @CreatedAt)",
             new
             {
                 order.Id,
+                order.UserId,
                 order.CustomerName,
                 order.TotalAmount,
                 Status = (int)order.Status,
