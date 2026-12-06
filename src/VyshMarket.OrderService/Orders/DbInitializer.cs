@@ -1,0 +1,32 @@
+using Dapper;
+using Npgsql;
+
+namespace VyshMarket.OrderService.Orders;
+
+/// <summary>Создание схемы БД при старте сервиса.</summary>
+public static class DbInitializer
+{
+    public static async Task InitializeAsync(NpgsqlDataSource dataSource, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await connection.ExecuteAsync(
+            """
+            CREATE TABLE IF NOT EXISTS orders (
+                id UUID PRIMARY KEY,
+                customer_name TEXT NOT NULL,
+                total_amount NUMERIC(18,2) NOT NULL,
+                status INTEGER NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS order_outbox (
+                id UUID PRIMARY KEY,
+                order_id UUID NOT NULL,
+                payload TEXT NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL,
+                published_at TIMESTAMPTZ
+            );
+            CREATE INDEX IF NOT EXISTS ix_order_outbox_unpublished
+                ON order_outbox (created_at) WHERE published_at IS NULL;
+            """);
+    }
+}

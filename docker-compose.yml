@@ -1,0 +1,74 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  nats:
+    image: nats:2.10-alpine
+    command: ["-js", "-m", "8222"]
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  order-service:
+    build:
+      context: .
+      dockerfile: src/VyshMarket.OrderService/Dockerfile
+    environment:
+      ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=vyshmarket_orders;Username=postgres;Password=postgres"
+      ConnectionStrings__Nats: "nats://nats:4222"
+    ports:
+      - "5001:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+
+  payments-service:
+    build:
+      context: .
+      dockerfile: src/VyshMarket.PaymentsService/Dockerfile
+    environment:
+      ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=vyshmarket_payments;Username=postgres;Password=postgres"
+      ConnectionStrings__Nats: "nats://nats:4222"
+    ports:
+      - "5002:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+
+  gateway:
+    build:
+      context: .
+      dockerfile: src/VyshMarket.Gateway/Dockerfile
+    environment:
+      ReverseProxy__Clusters__order-service__Destinations__d1__Address: "http://order-service:8080"
+      ReverseProxy__Clusters__payments-service__Destinations__d1__Address: "http://payments-service:8080"
+    ports:
+      - "5000:8080"
+    depends_on:
+      - order-service
+      - payments-service
+
+volumes:
+  postgres-data:

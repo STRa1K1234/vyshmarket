@@ -1,0 +1,2 @@
+CREATE DATABASE vyshmarket_orders;
+CREATE DATABASE vyshmarket_payments;

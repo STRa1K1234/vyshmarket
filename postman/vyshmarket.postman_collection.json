@@ -1,0 +1,140 @@
+{
+  "info": {
+    "name": "VyshMarket — ДЗ-4",
+    "description": "Коллекция запросов для ВышМаркета: Gateway (YARP), Order Service, Payments Service. Заказы создаются через Gateway (/api/orders), оплата обрабатывается асинхронно через NATS JetStream.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gatewayUrl", "value": "http://localhost:5000" },
+    { "key": "orderServiceUrl", "value": "http://localhost:5001" },
+    { "key": "paymentsServiceUrl", "value": "http://localhost:5002" },
+    { "key": "orderId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Gateway",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{gatewayUrl}}/health", "host": ["{{gatewayUrl}}"], "path": ["health"] }
+          }
+        },
+        {
+          "name": "Create order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('orderId', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Ivan Petrov\",\n  \"items\": [\n    { \"productName\": \"Book\", \"quantity\": 2, \"unitPrice\": 100.50 },\n    { \"productName\": \"Pen\", \"quantity\": 3, \"unitPrice\": 20 }\n  ]\n}"
+            },
+            "url": { "raw": "{{gatewayUrl}}/api/orders", "host": ["{{gatewayUrl}}"], "path": ["api", "orders"] }
+          }
+        },
+        {
+          "name": "List orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{gatewayUrl}}/api/orders", "host": ["{{gatewayUrl}}"], "path": ["api", "orders"] }
+          }
+        },
+        {
+          "name": "Get order by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{gatewayUrl}}/api/orders/{{orderId}}", "host": ["{{gatewayUrl}}"], "path": ["api", "orders", "{{orderId}}"] }
+          }
+        },
+        {
+          "name": "Create order — declined payment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Decline Customer\",\n  \"items\": [\n    { \"productName\": \"Book\", \"quantity\": 1, \"unitPrice\": 500 }\n  ]\n}"
+            },
+            "url": { "raw": "{{gatewayUrl}}/api/orders", "host": ["{{gatewayUrl}}"], "path": ["api", "orders"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Order Service (direct)",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{orderServiceUrl}}/health", "host": ["{{orderServiceUrl}}"], "path": ["health"] }
+          }
+        },
+        {
+          "name": "Create order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Anna Sidorova\",\n  \"items\": [\n    { \"productName\": \"Laptop\", \"quantity\": 1, \"unitPrice\": 55000 }\n  ]\n}"
+            },
+            "url": { "raw": "{{orderServiceUrl}}/orders", "host": ["{{orderServiceUrl}}"], "path": ["orders"] }
+          }
+        },
+        {
+          "name": "List orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{orderServiceUrl}}/orders", "host": ["{{orderServiceUrl}}"], "path": ["orders"] }
+          }
+        },
+        {
+          "name": "Create order — invalid (no items)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Nobody\",\n  \"items\": []\n}"
+            },
+            "url": { "raw": "{{orderServiceUrl}}/orders", "host": ["{{orderServiceUrl}}"], "path": ["orders"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments Service (direct)",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{paymentsServiceUrl}}/health", "host": ["{{paymentsServiceUrl}}"], "path": ["health"] }
+          }
+        }
+      ]
+    }
+  ]
+}
