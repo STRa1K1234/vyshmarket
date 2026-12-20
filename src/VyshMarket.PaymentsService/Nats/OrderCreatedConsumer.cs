@@ -38,6 +38,7 @@ public sealed class OrderCreatedConsumer : BackgroundService
                 AckPolicy = ConsumerConfigAckPolicy.Explicit,
                 DeliverPolicy = ConsumerConfigDeliverPolicy.All,
                 MaxDeliver = 10,
+                AckWait = TimeSpan.FromSeconds(30),
             },
             stoppingToken);
 
@@ -46,8 +47,8 @@ public sealed class OrderCreatedConsumer : BackgroundService
             try
             {
                 await foreach (var message in consumer.ConsumeAsync(
-                    new NatsJsonSerializer<OrderCreatedEvent>(),
-                    new NatsJSConsumeOpts(),
+                    new NatsJsonSerializer<OrderCreatedEvent>(EventJsonOptions.Value),
+                    new NatsJSConsumeOpts { MaxMsgs = 100 },
                     stoppingToken))
                 {
                     await HandleAsync(message, stoppingToken);

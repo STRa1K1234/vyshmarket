@@ -1,3 +1,4 @@
+using Dapper;
 using NATS.Client.Core;
 using NATS.Client.JetStream;
 using NATS.Net;
@@ -5,6 +6,9 @@ using Npgsql;
 using VyshMarket.Contracts;
 using VyshMarket.OrderService.Nats;
 using VyshMarket.OrderService.Orders;
+
+// Колонки БД в snake_case (user_id) -> свойства в PascalCase (UserId).
+DefaultTypeMap.MatchNamesWithUnderscores = true;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +18,6 @@ var natsUrl = builder.Configuration.GetConnectionString("Nats") ?? "nats://local
 
 builder.Services.AddSingleton(_ => new NpgsqlDataSourceBuilder(connectionString).Build());
 builder.Services.AddSingleton<OrderRepository>();
-builder.Services.AddHostedService<DbBootstrapper>();
 
 var natsConnection = new NatsConnection(new NatsOpts
 {
@@ -85,10 +88,17 @@ app.MapPost("/orders", async (
 .WithName("CreateOrder");
 
 app.MapGet("/orders", async (
+    Guid? userId,
     OrderRepository repository,
     CancellationToken ct) =>
 {
-    var orders = await repository.GetAllAsync(100, ct);
+    // user_id приходит в каждом запросе: список заказов — только заказы этого пользователя.
+    if (userId is null || userId == Guid.Empty)
+    {
+        return Results.BadRequest(new { error = "Query parameter userId is required." });
+    }
+
+    var orders = await repository.GetByUserIdAsync(userId.Value, 100, ct);
     return Results.Ok(orders.Select(o => new OrderDto
     {
         Id = o.Id,
@@ -103,12 +113,15 @@ app.MapGet("/orders", async (
 
 app.MapGet("/orders/{id:guid}", async (
     Guid id,
+    Guid? userId,
     OrderRepository repository,
     CancellationToken ct) =>
 {
     var order = await repository.GetByIdAsync(id, ct);
-    return order is null
-        ? Results.NotFound()
+
+    // Если передан userId, чужой заказ не показываем.
+    return order is null || (userId is not null && order.UserId != userId)
+        ? Results.NotFound(new { error = "Order not found." })
         : Results.Ok(new OrderDto
         {
             Id = order.Id,
@@ -121,15 +134,10 @@ app.MapGet("/orders/{id:guid}", async (
 })
 .WithName("GetOrder");
 
+// Схема БД создаётся до старта HTTP и фоновых консюмеров/диспетчеров.
+await DbInitializer.InitializeAsync(
+    app.Services.GetRequiredService<NpgsqlDataSource>(),
+    app.Logger,
+    CancellationToken.None);
+
 app.Run();
-
-/// <summary>Создаёт схему БД при старте сервиса.</summary>
-internal sealed class DbBootstrapper : BackgroundService
-{
-    private readonly NpgsqlDataSource _dataSource;
-
-    public DbBootstrapper(NpgsqlDataSource dataSource) => _dataSource = dataSource;
-
-    protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
-        DbInitializer.InitializeAsync(_dataSource, stoppingToken);
-}

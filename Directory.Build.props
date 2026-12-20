@@ -6,5 +6,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Нужно для IDE0005 при EnforceCodeStyleInBuild; без него сборка падает с EnableGenerateDocumentationFile. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- XML-комментарии обязательны не для каждого публичного члена. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 </Project>

@@ -39,13 +39,16 @@ public sealed class OutboxDispatcher : BackgroundService
                 var rows = await _repository.GetUnpublishedOutboxAsync(50, stoppingToken);
                 foreach (var row in rows)
                 {
-                    await _jetStream.PublishAsync(
+                    // MsgId = id строки outbox: JetStream отбрасывает дубликат публикации
+                    // в окне дедупликации, если сервис упал между publish и пометкой строки.
+                    var ack = await _jetStream.PublishAsync(
                         NatsSubjects.OrderCreatedSubject,
                         System.Text.Encoding.UTF8.GetBytes(row.Payload),
                         new NatsRawSerializer<byte[]>(),
                         new NatsJSPubOpts { MsgId = row.Id.ToString() },
                         null,
                         stoppingToken);
+                    ack.EnsureSuccess();
 
                     await _repository.MarkOutboxPublishedAsync(row.Id, stoppingToken);
                     _logger.LogInformation("Outbox event {OutboxId} published", row.Id);

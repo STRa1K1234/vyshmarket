@@ -19,12 +19,13 @@ public sealed class OrderRepository
             new { id });
     }
 
-    public async Task<IReadOnlyList<Order>> GetAllAsync(int limit, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Order>> GetByUserIdAsync(Guid userId, int limit, CancellationToken cancellationToken)
     {
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         var rows = await connection.QueryAsync<Order>(
-            "SELECT id, user_id, customer_name, total_amount, status, created_at FROM orders ORDER BY created_at DESC LIMIT @limit",
-            new { limit });
+            "SELECT id, user_id, customer_name, total_amount, status, created_at FROM orders " +
+            "WHERE user_id = @userId ORDER BY created_at DESC LIMIT @limit",
+            new { userId, limit });
         return rows.AsList();
     }
 
@@ -82,12 +83,22 @@ public sealed class OrderRepository
             new { id = outboxId, publishedAt = DateTimeOffset.UtcNow });
     }
 
-    public async Task UpdateStatusAsync(Guid id, OrderStatus status, CancellationToken cancellationToken)
+    /// <summary>
+    /// Условный (CAS) переход статуса: строка меняется, только если заказ всё ещё
+    /// в ожидаемом статусе. Повторная доставка payments.result ничего не меняет.
+    /// </summary>
+    /// <returns>true, если статус изменён.</returns>
+    public async Task<bool> TryUpdateStatusAsync(
+        Guid id,
+        OrderStatus expected,
+        OrderStatus next,
+        CancellationToken cancellationToken)
     {
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-        await connection.ExecuteAsync(
-            "UPDATE orders SET status = @status WHERE id = @id",
-            new { id, status = (int)status });
+        var rows = await connection.ExecuteAsync(
+            "UPDATE orders SET status = @next WHERE id = @id AND status = @expected",
+            new { id, expected = (int)expected, next = (int)next });
+        return rows == 1;
     }
 }
 

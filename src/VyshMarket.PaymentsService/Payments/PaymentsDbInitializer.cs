@@ -6,7 +6,30 @@ namespace VyshMarket.PaymentsService.Payments;
 /// <summary>Создание схемы БД при старте сервиса.</summary>
 public static class PaymentsDbInitializer
 {
-    public static async Task InitializeAsync(NpgsqlDataSource dataSource, CancellationToken cancellationToken)
+    private const int MaxAttempts = 15;
+
+    /// <summary>Создаёт таблицы; повторяет попытку, пока PostgreSQL не станет доступен.</summary>
+    public static async Task InitializeAsync(
+        NpgsqlDataSource dataSource,
+        ILogger logger,
+        CancellationToken cancellationToken)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await CreateSchemaAsync(dataSource, cancellationToken);
+                return;
+            }
+            catch (NpgsqlException ex) when (attempt < MaxAttempts)
+            {
+                logger.LogWarning(ex, "Database is not ready (attempt {Attempt}); retrying in 2 seconds", attempt);
+                await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+            }
+        }
+    }
+
+    private static async Task CreateSchemaAsync(NpgsqlDataSource dataSource, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         await connection.ExecuteAsync(

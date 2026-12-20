@@ -1,3 +1,4 @@
+using Dapper;
 using NATS.Client.Core;
 using NATS.Client.JetStream;
 using NATS.Net;
@@ -5,6 +6,9 @@ using Npgsql;
 using VyshMarket.Contracts;
 using VyshMarket.PaymentsService.Nats;
 using VyshMarket.PaymentsService.Payments;
+
+// Колонки БД в snake_case (user_id) -> свойства в PascalCase (UserId).
+DefaultTypeMap.MatchNamesWithUnderscores = true;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +19,6 @@ var natsUrl = builder.Configuration.GetConnectionString("Nats") ?? "nats://local
 builder.Services.AddSingleton(_ => new NpgsqlDataSourceBuilder(connectionString).Build());
 builder.Services.AddSingleton<AccountRepository>();
 builder.Services.AddSingleton<PaymentRepository>();
-builder.Services.AddHostedService<PaymentsDbBootstrapper>();
 
 var natsConnection = new NatsConnection(new NatsOpts
 {
@@ -104,6 +107,12 @@ app.MapGet("/accounts/{userId:guid}/payments", async (
 })
 .WithName("GetAccountPayments");
 
+// Схема БД создаётся до старта HTTP и фоновых консюмеров/диспетчеров.
+await PaymentsDbInitializer.InitializeAsync(
+    app.Services.GetRequiredService<NpgsqlDataSource>(),
+    app.Logger,
+    CancellationToken.None);
+
 app.Run();
 
 static AccountDto ToDto(Account account) => new()
@@ -113,14 +122,3 @@ static AccountDto ToDto(Account account) => new()
     CreatedAt = account.CreatedAt,
     UpdatedAt = account.UpdatedAt,
 };
-
-/// <summary>Создаёт схему БД при старте сервиса.</summary>
-internal sealed class PaymentsDbBootstrapper : BackgroundService
-{
-    private readonly NpgsqlDataSource _dataSource;
-
-    public PaymentsDbBootstrapper(NpgsqlDataSource dataSource) => _dataSource = dataSource;
-
-    protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
-        PaymentsDbInitializer.InitializeAsync(_dataSource, stoppingToken);
-}

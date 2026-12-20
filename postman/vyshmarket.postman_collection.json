@@ -5,11 +5,26 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "gatewayUrl", "value": "http://localhost:5000" },
-    { "key": "orderServiceUrl", "value": "http://localhost:5001" },
-    { "key": "paymentsServiceUrl", "value": "http://localhost:5002" },
-    { "key": "userId", "value": "11111111-1111-1111-1111-111111111111" },
-    { "key": "orderId", "value": "" }
+    {
+      "key": "gatewayUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "orderServiceUrl",
+      "value": "http://localhost:5001"
+    },
+    {
+      "key": "paymentsServiceUrl",
+      "value": "http://localhost:5002"
+    },
+    {
+      "key": "userId",
+      "value": "11111111-1111-1111-1111-111111111111"
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    }
   ],
   "item": [
     {
@@ -32,24 +47,54 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"initialBalance\": 0\n}"
             },
-            "url": { "raw": "{{gatewayUrl}}/api/accounts", "host": ["{{gatewayUrl}}"], "path": ["api", "accounts"] }
+            "url": {
+              "raw": "{{gatewayUrl}}/api/accounts",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            }
           }
         },
         {
           "name": "Deposit 10000",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"amount\": 10000\n}"
             },
-            "url": { "raw": "{{gatewayUrl}}/api/accounts/{{userId}}/deposits", "host": ["{{gatewayUrl}}"], "path": ["api", "accounts", "{{userId}}", "deposits"] }
+            "url": {
+              "raw": "{{gatewayUrl}}/api/accounts/{{userId}}/deposits",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{userId}}",
+                "deposits"
+              ]
+            }
           }
         },
         {
@@ -57,7 +102,17 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{gatewayUrl}}/api/accounts/{{userId}}", "host": ["{{gatewayUrl}}"], "path": ["api", "accounts", "{{userId}}"] }
+            "url": {
+              "raw": "{{gatewayUrl}}/api/accounts/{{userId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{userId}}"
+              ]
+            }
           }
         },
         {
@@ -65,7 +120,18 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{gatewayUrl}}/api/accounts/{{userId}}/payments", "host": ["{{gatewayUrl}}"], "path": ["api", "accounts", "{{userId}}", "payments"] }
+            "url": {
+              "raw": "{{gatewayUrl}}/api/accounts/{{userId}}/payments",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{userId}}",
+                "payments"
+              ]
+            }
           }
         }
       ]
@@ -78,7 +144,15 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{gatewayUrl}}/health", "host": ["{{gatewayUrl}}"], "path": ["health"] }
+            "url": {
+              "raw": "{{gatewayUrl}}/health",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
           }
         },
         {
@@ -99,12 +173,26 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"customerName\": \"Ivan Petrov\",\n  \"items\": [\n    { \"productName\": \"Book\", \"quantity\": 2, \"unitPrice\": 100.50 },\n    { \"productName\": \"Pen\", \"quantity\": 3, \"unitPrice\": 20 }\n  ]\n}"
             },
-            "url": { "raw": "{{gatewayUrl}}/api/orders", "host": ["{{gatewayUrl}}"], "path": ["api", "orders"] }
+            "url": {
+              "raw": "{{gatewayUrl}}/api/orders",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
           }
         },
         {
@@ -112,7 +200,22 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{gatewayUrl}}/api/orders", "host": ["{{gatewayUrl}}"], "path": ["api", "orders"] }
+            "url": {
+              "raw": "{{gatewayUrl}}/api/orders?userId={{userId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            }
           }
         },
         {
@@ -120,31 +223,75 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{gatewayUrl}}/api/orders/{{orderId}}", "host": ["{{gatewayUrl}}"], "path": ["api", "orders", "{{orderId}}"] }
+            "url": {
+              "raw": "{{gatewayUrl}}/api/orders/{{orderId}}?userId={{userId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            }
           }
         },
         {
           "name": "Create order — no funds (insufficient balance)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"userId\": \"22222222-2222-2222-2222-222222222222\",\n  \"customerName\": \"Poor Customer\",\n  \"items\": [\n    { \"productName\": \"Laptop\", \"quantity\": 1, \"unitPrice\": 55000 }\n  ]\n}"
             },
-            "url": { "raw": "{{gatewayUrl}}/api/orders", "host": ["{{gatewayUrl}}"], "path": ["api", "orders"] }
+            "url": {
+              "raw": "{{gatewayUrl}}/api/orders",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
           }
         },
         {
           "name": "Create order — declined by issuer",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"customerName\": \"Decline Customer\",\n  \"items\": [\n    { \"productName\": \"Book\", \"quantity\": 1, \"unitPrice\": 500 }\n  ]\n}"
             },
-            "url": { "raw": "{{gatewayUrl}}/api/orders", "host": ["{{gatewayUrl}}"], "path": ["api", "orders"] }
+            "url": {
+              "raw": "{{gatewayUrl}}/api/orders",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
           }
         }
       ]
@@ -157,19 +304,40 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{orderServiceUrl}}/health", "host": ["{{orderServiceUrl}}"], "path": ["health"] }
+            "url": {
+              "raw": "{{orderServiceUrl}}/health",
+              "host": [
+                "{{orderServiceUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
           }
         },
         {
           "name": "Create order",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"userId\": \"33333333-3333-3333-3333-333333333333\",\n  \"customerName\": \"Anna Sidorova\",\n  \"items\": [\n    { \"productName\": \"Laptop\", \"quantity\": 1, \"unitPrice\": 55000 }\n  ]\n}"
             },
-            "url": { "raw": "{{orderServiceUrl}}/orders", "host": ["{{orderServiceUrl}}"], "path": ["orders"] }
+            "url": {
+              "raw": "{{orderServiceUrl}}/orders",
+              "host": [
+                "{{orderServiceUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
           }
         },
         {
@@ -177,31 +345,71 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{orderServiceUrl}}/orders", "host": ["{{orderServiceUrl}}"], "path": ["orders"] }
+            "url": {
+              "raw": "{{orderServiceUrl}}/orders?userId={{userId}}",
+              "host": [
+                "{{orderServiceUrl}}"
+              ],
+              "path": [
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            }
           }
         },
         {
           "name": "Create order — invalid (no userId)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"customerName\": \"Nobody\",\n  \"items\": [\n    { \"productName\": \"Book\", \"quantity\": 1, \"unitPrice\": 10 }\n  ]\n}"
             },
-            "url": { "raw": "{{orderServiceUrl}}/orders", "host": ["{{orderServiceUrl}}"], "path": ["orders"] }
+            "url": {
+              "raw": "{{orderServiceUrl}}/orders",
+              "host": [
+                "{{orderServiceUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
           }
         },
         {
           "name": "Create order — invalid (no items)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"userId\": \"33333333-3333-3333-3333-333333333333\",\n  \"customerName\": \"Nobody\",\n  \"items\": []\n}"
             },
-            "url": { "raw": "{{orderServiceUrl}}/orders", "host": ["{{orderServiceUrl}}"], "path": ["orders"] }
+            "url": {
+              "raw": "{{orderServiceUrl}}/orders",
+              "host": [
+                "{{orderServiceUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
           }
         }
       ]
@@ -214,31 +422,67 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{paymentsServiceUrl}}/health", "host": ["{{paymentsServiceUrl}}"], "path": ["health"] }
+            "url": {
+              "raw": "{{paymentsServiceUrl}}/health",
+              "host": [
+                "{{paymentsServiceUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
           }
         },
         {
           "name": "Create account",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"userId\": \"44444444-4444-4444-4444-444444444444\",\n  \"initialBalance\": 5000\n}"
             },
-            "url": { "raw": "{{paymentsServiceUrl}}/accounts", "host": ["{{paymentsServiceUrl}}"], "path": ["accounts"] }
+            "url": {
+              "raw": "{{paymentsServiceUrl}}/accounts",
+              "host": [
+                "{{paymentsServiceUrl}}"
+              ],
+              "path": [
+                "accounts"
+              ]
+            }
           }
         },
         {
           "name": "Deposit",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"amount\": 2500\n}"
             },
-            "url": { "raw": "{{paymentsServiceUrl}}/accounts/44444444-4444-4444-4444-444444444444/deposits", "host": ["{{paymentsServiceUrl}}"], "path": ["accounts", "44444444-4444-4444-4444-444444444444", "deposits"] }
+            "url": {
+              "raw": "{{paymentsServiceUrl}}/accounts/44444444-4444-4444-4444-444444444444/deposits",
+              "host": [
+                "{{paymentsServiceUrl}}"
+              ],
+              "path": [
+                "accounts",
+                "44444444-4444-4444-4444-444444444444",
+                "deposits"
+              ]
+            }
           }
         },
         {
@@ -246,19 +490,43 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{paymentsServiceUrl}}/accounts/44444444-4444-4444-4444-444444444444", "host": ["{{paymentsServiceUrl}}"], "path": ["accounts", "44444444-4444-4444-4444-444444444444"] }
+            "url": {
+              "raw": "{{paymentsServiceUrl}}/accounts/44444444-4444-4444-4444-444444444444",
+              "host": [
+                "{{paymentsServiceUrl}}"
+              ],
+              "path": [
+                "accounts",
+                "44444444-4444-4444-4444-444444444444"
+              ]
+            }
           }
         },
         {
           "name": "Deposit — invalid (negative amount)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"amount\": -100\n}"
             },
-            "url": { "raw": "{{paymentsServiceUrl}}/accounts/44444444-4444-4444-4444-444444444444/deposits", "host": ["{{paymentsServiceUrl}}"], "path": ["accounts", "44444444-4444-4444-4444-444444444444", "deposits"] }
+            "url": {
+              "raw": "{{paymentsServiceUrl}}/accounts/44444444-4444-4444-4444-444444444444/deposits",
+              "host": [
+                "{{paymentsServiceUrl}}"
+              ],
+              "path": [
+                "accounts",
+                "44444444-4444-4444-4444-444444444444",
+                "deposits"
+              ]
+            }
           }
         }
       ]

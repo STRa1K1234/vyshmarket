@@ -38,6 +38,7 @@ public sealed class PaymentResultConsumer : BackgroundService
                 AckPolicy = ConsumerConfigAckPolicy.Explicit,
                 DeliverPolicy = ConsumerConfigDeliverPolicy.All,
                 MaxDeliver = 10,
+                AckWait = TimeSpan.FromSeconds(30),
             },
             stoppingToken);
 
@@ -46,8 +47,8 @@ public sealed class PaymentResultConsumer : BackgroundService
             try
             {
                 await foreach (var message in consumer.ConsumeAsync(
-                    new NatsJsonSerializer<PaymentResultEvent>(),
-                    new NatsJSConsumeOpts(),
+                    new NatsJsonSerializer<PaymentResultEvent>(EventJsonOptions.Value),
+                    new NatsJSConsumeOpts { MaxMsgs = 100 },
                     stoppingToken))
                 {
                     await HandleAsync(message, stoppingToken);
@@ -81,8 +82,15 @@ public sealed class PaymentResultConsumer : BackgroundService
             if (order is not null)
             {
                 var next = OrderStateMachine.ApplyPaymentResult(order.Status, result);
-                await _repository.UpdateStatusAsync(order.Id, next, stoppingToken);
-                _logger.LogInformation("Order {OrderId}: status -> {Status}", order.Id, next);
+                if (next != order.Status
+                    && await _repository.TryUpdateStatusAsync(order.Id, order.Status, next, stoppingToken))
+                {
+                    _logger.LogInformation("Order {OrderId}: status -> {Status}", order.Id, next);
+                }
+                else
+                {
+                    _logger.LogInformation("Order {OrderId}: result already applied, skipping", order.Id);
+                }
             }
         }
 
